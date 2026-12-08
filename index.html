@@ -8,8 +8,12 @@
 <meta name="description" content="You're invited to Jo' and Mercy's Christmas Party. Friday 18 December, 7pm, Durumi, Abuja. RSVP by December 12.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jo' and Mercy's Christmas Party">
-<meta property="og:description" content="Friday 18 December, 7pm, Durumi, Abuja. Drinks, small chops, games and a dance floor. RSVP by December 12.">
-<meta property="og:image" content="party-photo-silver.jpg">
+<meta property="og:description" content="Friday 18 December, 7pm, Durumi, Abuja. Food, drinks, games and a dance floor. RSVP by December 12.">
+<meta property="og:url" content="https://jm-christmas.vercel.app/">
+<meta property="og:image" content="https://jm-christmas.vercel.app/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jo and Mercy in front of a silver tinsel curtain">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='13' y='3' width='6' height='5' rx='1' fill='%239a9aa6'/%3E%3Ccircle cx='16' cy='19' r='11' fill='%23ff5a6e'/%3E%3Cellipse cx='12' cy='15' rx='3' ry='2' fill='%23fff' opacity='.7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +52,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* ========== OPENER: TINSEL CURTAIN ========== */
-.curtain{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer}
+.curtain{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer;touch-action:none}
+.curtain.gs .strand{animation:none}
 .strands{position:absolute;inset:0;display:flex;justify-content:space-between;
   background:radial-gradient(ellipse at 50% 40%,#2a2830 0%,var(--noir) 75%)}
 .strands::after{content:"";position:absolute;inset:0;pointer-events:none;
@@ -551,19 +556,53 @@ function sparkBurst(){
   confetti({...o, particleCount: 70, spread: 120, origin: {x: 0.5, y: 0.14}});
   setTimeout(() => confetti({...o, particleCount: 40, spread: 160, origin: {x: 0.5, y: 0.12}, startVelocity: 22}), 180);
 }
-function openCurtain(){
+function openCurtain(ev){
   if (curtain.classList.contains('open')) return;
   audio.play().then(() => setMusic(true)).catch(() => setMusic(false)); // must run inside the tap
   askMotionPermission();                                                // iOS tilt permission also needs the tap
   curtain.classList.add('open');
   document.body.classList.remove('locked');
   if (!G) { curtain.classList.add('gone'); return; }
-  const ls = $$('.strand.l'), rs = $$('.strand.r');
-  const tl = gsap.timeline({onComplete: () => curtain.classList.add('gone')});
-  tl.to('#curtainCard', {scale: 0.85, opacity: 0, duration: 0.45, ease: 'power2.in'}, 0)
-    .to(ls.reverse(), {xPercent: -2400, rotate: -14, opacity: 0.15, duration: 1.3, ease: 'power3.inOut', stagger: {each: 0.006}}, 0.1)
-    .to(rs, {xPercent: 2400, rotate: 14, opacity: 0.15, duration: 1.3, ease: 'power3.inOut', stagger: {each: 0.006}}, 0.1);
-  intro.play(0);
+  // part from where the guest tapped: strands hang from the top, so the bottoms lag, swing and settle
+  const W = innerWidth, tapX = gsap.utils.clamp(W * 0.2, W * 0.8, (ev && ev.clientX) || W / 2);
+  gsap.to('#curtainCard', {scale: 0.9, opacity: 0, duration: 0.35, ease: 'power2.in'});
+  strandEls.forEach((st, i) => {
+    const cx = strandX[i], left = cx < tapX;
+    const target = left ? cx * 0.12 : W - (W - cx) * 0.12;          // bunch up at the edges like tied-back curtains
+    const delay = Math.abs(cx - tapX) / W * 0.45;                     // ripple outward from the finger
+    const lag = (left ? 1 : -1) * (2.5 + Math.random() * 2.5);   // bottoms trail behind by ~40-70px
+    gsap.killTweensOf(st);
+    gsap.timeline({delay})
+      .to(st, {x: target - cx, rotation: 0, duration: 1.1, ease: 'power3.inOut'}, 0)
+      .to(st, {skewX: lag, duration: 0.5, ease: 'sine.inOut'}, 0.12)
+      .to(st, {skewX: -lag * 0.4, duration: 0.45, ease: 'sine.inOut'}, 0.65)
+      .to(st, {skewX: 0, duration: 1.4, ease: 'elastic.out(1,0.35)'}, 1.05);
+  });
+  gsap.to(strandEls, {opacity: 0, duration: 0.8, ease: 'power1.in', delay: 1.5, onComplete: () => curtain.classList.add('gone')});
+  setTimeout(() => intro.play(0), 250);
+}
+// idle sway and brushing run in GSAP, so a finger can push the strands around before tapping
+const strandEls = $$('.strand'), strandX = [];
+if (G) {
+  curtain.classList.add('gs');
+  strandEls.forEach((st, i) => {
+    strandX[i] = st.offsetLeft + st.offsetWidth / 2;
+    gsap.fromTo(st, {rotation: -0.6}, {rotation: 0.6, duration: 2.6 + Math.random() * 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -Math.random() * 3});
+  });
+  let lastX = null;
+  curtain.addEventListener('pointermove', e => {
+    if (curtain.classList.contains('open')) return;
+    const v = lastX == null ? 0 : e.clientX - lastX; lastX = e.clientX;
+    if (Math.abs(v) < 1) return;
+    strandEls.forEach((st, i) => {
+      const d = Math.abs(strandX[i] - e.clientX);
+      if (d > 44) return;
+      const push = gsap.utils.clamp(-7, 7, v * 0.5) * (1 - d / 44);
+      gsap.to(st, {skewX: -push, duration: 0.18, ease: 'power2.out', overwrite: 'auto',
+        onComplete: () => gsap.to(st, {skewX: 0, duration: 1.6, ease: 'elastic.out(1,0.25)'})});
+    });
+  });
+  curtain.addEventListener('pointerleave', () => lastX = null);
 }
 curtain.addEventListener('click', openCurtain);
 curtain.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCurtain(); } });
