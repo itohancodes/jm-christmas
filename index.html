@@ -64,9 +64,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .curtain.open .strands::after{display:none}
 .strand{flex:none;height:112%;margin-top:-6%;transform-origin:50% 0;border-radius:0 0 2px 2px;
   background:linear-gradient(90deg,#55555f 0%,#ffffff 45%,#9a9aa6 70%,#3d3d46 100%);
-  opacity:.85;animation:sway 3.2s ease-in-out infinite alternate}
-.strand:nth-child(3n){filter:brightness(.6)}
-.strand:nth-child(7n){filter:brightness(1.3)}
+  opacity:.85;animation:sway 3.2s ease-in-out infinite alternate;will-change:transform}
+.strand:nth-child(3n){opacity:.5}
+.strand:nth-child(7n){opacity:1}
 .strand:nth-child(4n){height:104%}
 @keyframes sway{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
 .curtain.open .strand{animation:none}
@@ -538,12 +538,12 @@ function setMusic(on){
 
 let intro;
 if (G) {
-  gsap.set('#heroImg', {scale: 1.35, filter: 'blur(12px) brightness(.5)'});
+  gsap.set('#heroImg', {scale: 1.25, opacity: 0.35});
   gsap.set('#heroScript .c', {opacity: 0, y: 24, rotate: -10});
   gsap.set('#heroTitle .w > span', {yPercent: 115});
   gsap.set('#heroMeta > *, .scroll-cue', {opacity: 0, y: 12});
   intro = gsap.timeline({paused: true})
-    .to('#heroImg', {scale: 1, filter: 'blur(0px) brightness(1)', duration: 2.4, ease: 'power3.out'}, 0.15)
+    .to('#heroImg', {scale: 1, opacity: 1, duration: 1.8, ease: 'power3.out'}, 0.1)
     .call(sparkBurst, null, 0.7)
     .to('#heroScript .c', {opacity: 1, y: 0, rotate: 0, stagger: 0.035, duration: 0.7, ease: 'back.out(2.2)'}, 0.75)
     .to('#heroTitle .w > span', {yPercent: 0, stagger: 0.14, duration: 1.1, ease: 'power4.out'}, 1.05)
@@ -559,7 +559,7 @@ function sparkBurst(){
 function openCurtain(ev){
   if (curtain.classList.contains('open')) return;
   audio.play().then(() => setMusic(true)).catch(() => setMusic(false)); // must run inside the tap
-  askMotionPermission();                                                // iOS tilt permission also needs the tap
+  askMotionPermission();
   curtain.classList.add('open');
   document.body.classList.remove('locked');
   if (!G) { curtain.classList.add('gone'); return; }
@@ -569,17 +569,17 @@ function openCurtain(ev){
   strandEls.forEach((st, i) => {
     const cx = strandX[i], left = cx < tapX;
     const target = left ? cx * 0.12 : W - (W - cx) * 0.12;          // bunch up at the edges like tied-back curtains
-    const delay = Math.abs(cx - tapX) / W * 0.45;                     // ripple outward from the finger
+    const delay = Math.abs(cx - tapX) / W * 0.18;                     // ripple outward from the finger
     const lag = (left ? 1 : -1) * (2.5 + Math.random() * 2.5);   // bottoms trail behind by ~40-70px
     gsap.killTweensOf(st);
     gsap.timeline({delay})
-      .to(st, {x: target - cx, rotation: 0, duration: 1.1, ease: 'power3.inOut'}, 0)
-      .to(st, {skewX: lag, duration: 0.5, ease: 'sine.inOut'}, 0.12)
-      .to(st, {skewX: -lag * 0.4, duration: 0.45, ease: 'sine.inOut'}, 0.65)
-      .to(st, {skewX: 0, duration: 1.4, ease: 'elastic.out(1,0.35)'}, 1.05);
+      .to(st, {x: target - cx, rotation: 0, duration: 0.75, ease: 'power3.out'}, 0)
+      .to(st, {skewX: lag, duration: 0.3, ease: 'power2.out'}, 0)
+      .to(st, {skewX: -lag * 0.4, duration: 0.3, ease: 'sine.inOut'}, 0.3)
+      .to(st, {skewX: 0, duration: 0.9, ease: 'elastic.out(1,0.4)'}, 0.6);
   });
-  gsap.to(strandEls, {opacity: 0, duration: 0.8, ease: 'power1.in', delay: 1.5, onComplete: () => curtain.classList.add('gone')});
-  setTimeout(() => intro.play(0), 250);
+  gsap.to(strandEls, {opacity: 0, duration: 0.45, ease: 'power1.in', delay: 0.85, onComplete: () => curtain.classList.add('gone')});
+  setTimeout(() => intro.play(0), 120);
 }
 // idle sway and brushing run in GSAP, so a finger can push the strands around before tapping
 const strandEls = $$('.strand'), strandX = [];
@@ -621,9 +621,9 @@ function askMotionPermission(){
     if (e.gamma == null) return;
     onTilt(gsap.utils.clamp(-1, 1, e.gamma / 25), gsap.utils.clamp(-1, 1, (e.beta - 45) / 25));
   });
-  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {});
-  } else listen();
+  // iPhones would show a "Motion and Orientation" pop-up for this, so tilt is skipped there
+  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') return;
+  listen();
 }
 if (G) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') onTilt(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1); });
 
