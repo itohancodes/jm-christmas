@@ -203,6 +203,39 @@ section.block{padding:72px 0;position:relative;overflow-x:clip}
 .done p{color:#5d5867;margin-top:8px}
 .ticket.ok form{display:none}.ticket.ok .done{display:block}
 
+/* entry card (shown after a yes) */
+.pass{display:none;perspective:1200px;margin-top:8px}
+.pass.show{display:block}
+.pass-card{position:relative;border-radius:22px;overflow:hidden;background:#141217;
+  border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.04);transform-style:preserve-3d}
+.pass-photo{height:200px;position:relative;overflow:hidden}
+.pass-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block}
+.pass-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,18,23,0) 35%,#141217 100%)}
+.pass-photo .badge{position:absolute;top:14px;left:14px;z-index:1;font-size:11px;letter-spacing:.24em;font-weight:700;text-transform:uppercase;
+  background:rgba(11,10,13,.7);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pass-body{padding:0 22px 20px;margin-top:-34px;position:relative;text-align:center}
+.pass-name{font-size:52px;line-height:1;color:var(--ivory);display:block;text-shadow:0 2px 16px rgba(0,0,0,.6);word-break:break-word}
+.pass-body h3{font-size:34px;line-height:1.1;margin-top:6px}
+.pass-host{color:var(--dim);font-size:14px;margin-top:2px}
+.pass-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;margin-top:20px;text-align:left}
+.pass-grid span{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.pass-grid b{font-weight:600;font-size:16px}
+.pass-bring{margin-top:16px;font-size:14px;color:var(--silver);text-align:left;border-top:1px solid var(--line);padding-top:12px}
+.pass-bring:empty{display:none}
+.pass-stub{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 22px;border-top:2px dashed #3a3746;background:#18161c;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--silver)}
+.pass-stub .code{color:var(--red);white-space:nowrap}
+.pass-card::before,.pass-card::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:var(--noir);bottom:36px;z-index:2}
+.pass-card::before{left:-12px}.pass-card::after{right:-12px}
+.pass-note{text-align:center;color:var(--dim);font-size:14px;margin-top:16px}
+.pass-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.pass-actions .pill.primary{background:var(--ivory);color:#16141b;border-color:var(--ivory)}
+.pass-actions .pill.primary:hover{background:#fff}
+
+/* the dramatic "can't make it" */
+.quip{font-family:Fraunces,serif;font-style:italic;font-size:16px;color:var(--red-deep);min-height:0;margin-top:8px;transition:opacity .3s}
+.quip:empty{display:none}
+.chips label.sulk{opacity:.55;filter:grayscale(1)}
+
 footer{text-align:center;padding:50px 0 120px;color:var(--dim);font-size:13px}
 footer .script{font-size:26px;color:var(--silver);display:block}
 
@@ -355,6 +388,7 @@ footer .script{font-size:26px;color:var(--silver);display:block}
               <input type="radio" id="a2" name="attendance" value="Maybe"><label for="a2">Maybe</label>
               <input type="radio" id="a3" name="attendance" value="Can't make it"><label for="a3">Can't make it</label>
             </div>
+            <p class="quip" id="quip" aria-live="polite"></p>
             <p class="err" id="attErr">Pick one so we can plan</p>
           </div>
 
@@ -404,6 +438,36 @@ footer .script{font-size:26px;color:var(--silver);display:block}
         <span class="code">JM · XMAS · 2026</span>
       </div>
     </div>
+    </div>
+
+    <div class="pass" id="pass" aria-live="polite">
+      <div class="pass-card" id="passCard">
+        <div class="pass-photo"><img src="party-photo-silver.jpg" alt=""><span class="badge">Entry card</span></div>
+        <div class="pass-body">
+          <span class="script pass-name" id="passName">Guest</span>
+          <h3 class="serif chrome">Christmas Party</h3>
+          <p class="pass-host">hosted by Jo' and Mercy</p>
+          <div class="pass-grid">
+            <div><span>Date</span><b>Fri 18 Dec</b></div>
+            <div><span>Time</span><b>7:00 PM</b></div>
+            <div><span>Where</span><b>Durumi, Abuja</b></div>
+            <div><span>Admits</span><b id="passAdmit">One</b></div>
+          </div>
+          <p class="pass-bring" id="passBring"></p>
+        </div>
+        <div class="pass-stub"><span>Show at the door</span><span class="code" id="passCode">JM-1812</span></div>
+      </div>
+      <p class="pass-note">We'll send you the exact address soon. Keep this card handy.</p>
+      <div class="pass-actions">
+        <button class="pill primary" id="savePass" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          Save entry card
+        </button>
+        <button class="pill" id="passCal" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+          Add to calendar
+        </button>
+      </div>
     </div>
   </div>
 </section>
@@ -657,10 +721,44 @@ tick(); setInterval(tick, 1000);
 /* ---------- RSVP ---------- */
 const form = $('#rsvpForm'), ticket = $('#ticket'), nameEl = $('#name');
 const comingOnly = $('#comingOnly'), bringBoxes = $$('#bringChips input'), noteWrap = $('#bringNoteWrap');
+const quip = $('#quip'), cantLabel = $('label[for=a3]');
 nameEl.addEventListener('input', () => $('#nameErr').classList.remove('show'));
+
+/* a splash of drama: "Can't make it" dodges twice, then gives in */
+const QUIPS = ["Wait, what? Think about the small chops.", "The dance floor will literally miss you.", "Okay... we're crying, but we understand."];
+let dodges = 0, gaveUp = false;
+cantLabel.addEventListener('click', e => {
+  if (e.detail === 0 || dodges >= 2) return;          // keyboard and the third try go straight through
+  e.preventDefault();
+  quip.textContent = QUIPS[dodges];
+  if (G) {
+    const box = cantLabel.parentElement.getBoundingClientRect(), r = cantLabel.getBoundingClientRect();
+    const roomR = box.right - r.right, roomL = r.left - box.left;
+    const dx = roomR > 70 ? 40 + Math.random() * Math.min(roomR - 30, 110) : -(40 + Math.random() * Math.min(Math.max(roomL - 30, 20), 110));
+    if (dodges === 0) gsap.to(cantLabel, {x: dx, y: -6 + Math.random() * 12, rotate: dx > 0 ? 8 : -8, duration: 0.35, ease: 'back.out(3)'});
+    else gsap.timeline()
+      .to(cantLabel, {x: 0, y: 0, rotate: 0, duration: 0.25, ease: 'power2.out'})
+      .to(cantLabel, {scale: 0.82, opacity: 0.4, duration: 0.3, ease: 'power2.in'})
+      .to(cantLabel, {x: -4, duration: 0.06, repeat: 5, yoyo: true});
+  }
+  dodges++;
+});
 form.addEventListener('change', e => {
   $('#attErr').classList.remove('show');
-  if (e.target.name === 'attendance') comingOnly.classList.toggle('shut', e.target.value === "Can't make it");
+  if (e.target.name === 'attendance') {
+    const cant = e.target.value === "Can't make it";
+    comingOnly.classList.toggle('shut', cant);
+    if (cant) {
+      gaveUp = true;
+      quip.textContent = QUIPS[2];
+      cantLabel.classList.add('sulk');
+      if (G) gsap.to(cantLabel, {x: 0, y: 4, scale: 1, opacity: 1, rotate: 4, duration: 0.6, ease: 'elastic.out(1,0.4)'});
+    } else {
+      cantLabel.classList.remove('sulk');
+      if (G) gsap.to(cantLabel, {x: 0, y: 0, rotate: 0, scale: 1, opacity: 1, duration: 0.4});
+      quip.textContent = gaveUp && e.target.id === 'a1' ? "We knew you'd come around!" : (dodges ? '' : quip.textContent);
+    }
+  }
   if (e.target.closest('#bringChips')) {
     const solo = $('#b4');
     if (e.target === solo && solo.checked) bringBoxes.forEach(b => { if (b !== solo) b.checked = false; });
@@ -669,6 +767,95 @@ form.addEventListener('change', e => {
     noteWrap.classList.toggle('shut', !bringingSomething);
   }
 });
+
+/* ---------- entry card ---------- */
+const BRING_LABELS = {'Drinks': 'a bottle of something', 'Meat (wings, suya)': 'meat (wings, suya...)', 'Something sweet': 'something sweet'};
+let passInfo = null, passBlob = null;
+function fillPass(name, plusOne, extras){
+  const code = 'JM-' + name.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase().padEnd(3, 'X') + '-1812';
+  passInfo = {name, admit: plusOne ? 'Two' : 'One', code,
+    bring: extras.length ? 'Bringing ' + extras.map(x => BRING_LABELS[x] || x).join(', ') : ''};
+  $('#passName').textContent = name;
+  $('#passAdmit').textContent = passInfo.admit;
+  $('#passCode').textContent = code;
+  $('#passBring').textContent = passInfo.bring;
+  renderPass().then(b => passBlob = b).catch(() => {});
+}
+function showPass(){
+  const pass = $('#pass');
+  if (!G) { ticket.closest('.ticket-stage').style.display = 'none'; pass.classList.add('show'); return; }
+  gsap.timeline()
+    .to(ticket, {rotateX: 80, y: -30, opacity: 0, duration: 0.5, ease: 'power2.in', delay: 0.9})
+    .add(() => { ticket.closest('.ticket-stage').style.display = 'none'; pass.classList.add('show'); ScrollTrigger.refresh(); })
+    .fromTo('#passCard', {rotateY: -95, opacity: 0}, {rotateY: 0, opacity: 1, duration: 1.1, ease: 'back.out(1.4)'})
+    .from('#passName', {scale: 0.6, opacity: 0, duration: 0.6, ease: 'back.out(2.5)'}, '-=0.5')
+    .from('.pass-note, .pass-actions', {y: 14, opacity: 0, stagger: 0.1, duration: 0.5}, '-=0.2')
+    .call(() => window.confetti && confetti({disableForReducedMotion: true, colors: SPARKS, shapes: ['star'], particleCount: 60, spread: 90, scalar: 0.9, origin: {y: 0.55}}));
+}
+
+/* draw the card as a 1080x1440 image for saving */
+async function renderPass(){
+  await Promise.all(['italic 500 80px Fraunces', '120px Yellowtail', '600 30px Manrope', '700 30px Manrope'].map(f => document.fonts.load(f)));
+  const img = $('#heroImg'); if (!img.complete) await new Promise(r => img.onload = r);
+  const W = 1080, H = 1440, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = '#0b0a0d'; x.fillRect(0, 0, W, H);
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+  const M = 60, cw = W - M * 2, top = 60, ch = H - 120;
+  x.save(); rr(M, top, cw, ch, 44); x.clip();
+  x.fillStyle = '#141217'; x.fillRect(M, top, cw, ch);
+  const ph = 560, s = Math.max(cw / img.naturalWidth, ph / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+  x.save(); x.beginPath(); x.rect(M, top, cw, ph); x.clip();
+  x.drawImage(img, M + (cw - iw) / 2, top - (ih - ph) * 0.18, iw, ih);
+  x.restore();
+  const g = x.createLinearGradient(0, top + ph * 0.35, 0, top + ph); g.addColorStop(0, 'rgba(20,18,23,0)'); g.addColorStop(1, '#141217');
+  x.fillStyle = g; x.fillRect(M, top, cw, ph + 2);
+  x.restore();
+  x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 2; rr(M, top, cw, ch, 44); x.stroke();
+  // badge
+  x.font = '700 24px Manrope'; x.letterSpacing = '6px';
+  const bw = x.measureText('ENTRY CARD').width + 60;
+  x.fillStyle = 'rgba(11,10,13,.75)'; rr(M + 34, top + 34, bw, 56, 28); x.fill(); x.strokeStyle = 'rgba(255,255,255,.3)'; x.stroke();
+  x.fillStyle = '#f6f2ea'; x.textBaseline = 'middle'; x.fillText('ENTRY CARD', M + 64, top + 63);
+  x.letterSpacing = '0px'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  // name
+  let fs = 150; x.font = `${fs}px Yellowtail`;
+  while (x.measureText(passInfo.name).width > cw - 100 && fs > 70) x.font = `${fs -= 6}px Yellowtail`;
+  x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 30; x.fillStyle = '#f6f2ea'; x.fillText(passInfo.name, W / 2, top + 600); x.shadowBlur = 0;
+  // chrome title
+  x.font = 'italic 500 96px Fraunces';
+  const cg = x.createLinearGradient(0, top + 640, 0, top + 730);
+  [[0, '#ffffff'], [.38, '#ececf1'], [.52, '#8d8d99'], [.64, '#f4f4f8'], [1, '#b9b9c4']].forEach(([o, col]) => cg.addColorStop(o, col));
+  x.fillStyle = cg; x.fillText('Christmas Party', W / 2, top + 715);
+  x.font = '500 32px Manrope'; x.fillStyle = '#a19dab'; x.fillText("hosted by Jo' and Mercy", W / 2, top + 775);
+  // details grid
+  const rows = [['DATE', 'Fri 18 Dec'], ['TIME', '7:00 PM'], ['WHERE', 'Durumi, Abuja'], ['ADMITS', passInfo.admit]];
+  x.textAlign = 'left';
+  rows.forEach(([k, v], n) => {
+    const gx = M + 70 + (n % 2) * (cw / 2 - 20), gy = top + 870 + Math.floor(n / 2) * 120;
+    x.font = '700 24px Manrope'; x.letterSpacing = '5px'; x.fillStyle = '#a19dab'; x.fillText(k, gx, gy);
+    x.letterSpacing = '0px'; x.font = '600 40px Manrope'; x.fillStyle = '#f6f2ea'; x.fillText(v, gx, gy + 52);
+  });
+  if (passInfo.bring) { x.font = '500 28px Manrope'; x.fillStyle = '#c9c9d1'; x.fillText(passInfo.bring.length > 52 ? passInfo.bring.slice(0, 50) + '...' : passInfo.bring, M + 70, top + 1135); }
+  // stub
+  const sy = top + ch - 120;
+  x.setLineDash([14, 12]); x.strokeStyle = '#3a3746'; x.lineWidth = 3; x.beginPath(); x.moveTo(M + 30, sy); x.lineTo(M + cw - 30, sy); x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#0b0a0d'; [M, M + cw].forEach(cx => { x.beginPath(); x.arc(cx, sy, 26, 0, Math.PI * 2); x.fill(); });
+  x.font = '700 26px Manrope'; x.letterSpacing = '5px'; x.fillStyle = '#c9c9d1'; x.fillText('SHOW AT THE DOOR', M + 60, sy + 72);
+  x.textAlign = 'right'; x.fillStyle = '#ff5a6e'; x.fillText(passInfo.code, M + cw - 60, sy + 72);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+}
+$('#savePass').addEventListener('click', async () => {
+  const blob = passBlob || await renderPass();
+  const file = new File([blob], 'jo-and-mercy-entry-card.jpg', {type: 'image/jpeg'});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: "My entry card for Jo' and Mercy's Christmas Party"}); return; }
+    catch (err) { if (err.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+});
+$('#passCal').addEventListener('click', () => $('#icsBtn').click());
+
 form.addEventListener('submit', async e => {
   e.preventDefault();
   const name = nameEl.value.trim(), att = form.querySelector('[name=attendance]:checked');
@@ -688,15 +875,16 @@ form.addEventListener('submit', async e => {
       const r = await fetch(form.action, {method: 'POST', body: fd, headers: {Accept: 'application/json'}});
       if (!r.ok) throw new Error();
     }
+    const extras = picks.filter(p => p !== 'Just my fabulous self');
     if (!coming) {
       $('#doneTitle').textContent = "We'll miss you, " + name + '!';
-      $('#doneMsg').textContent = 'Thanks for letting us know. Merry Christmas!';
+      $('#doneMsg').textContent = "Thanks for letting us know. We'll raise a glass for you. Merry Christmas!";
+    } else if (att.value === 'Maybe') {
+      $('#doneTitle').textContent = "We'll save you a spot, " + name + '!';
+      $('#doneMsg').textContent = "Let us know when you're sure. RSVP closes December 12.";
     } else {
       $('#doneTitle').textContent = "You're on the list, " + name + '!';
-      const extras = picks.filter(p => p !== 'Just my fabulous self');
-      $('#doneMsg').textContent = extras.length
-        ? 'See you December 18th. The table already loves you. It\'s going to be a movie.'
-        : "See you December 18th. It's going to be a movie.";
+      $('#doneMsg').textContent = extras.length ? 'The table already loves you.' : "It's going to be a movie.";
       ticket.classList.add('torn');
       if (window.confetti) {
         const o = {disableForReducedMotion: true, colors: SPARKS, scalar: 1.1};
@@ -704,6 +892,8 @@ form.addEventListener('submit', async e => {
         setTimeout(() => confetti({...o, particleCount: 50, angle: 60, spread: 55, origin: {x: 0, y: .8}}), 250);
         setTimeout(() => confetti({...o, particleCount: 50, angle: 120, spread: 55, origin: {x: 1, y: .8}}), 400);
       }
+      fillPass(name, form.querySelector('[name=plus_one]:checked')?.value === 'Bringing +1', extras);
+      showPass();
     }
     ticket.classList.add('ok');
     if (G) ScrollTrigger.refresh();
